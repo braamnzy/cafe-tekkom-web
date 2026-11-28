@@ -21,13 +21,21 @@ func NewUserRepo(db *gorm.DB) UserRepo {
 }
 
 func (r *userRepo) FindByEmail(email string) (*model.User, error) {
-	return nil, nil
+	var user model.User
+	if err := r.db.Where("email = ?", email).First(&user).Error; err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func (r *userRepo) FindByID(id uint) (*model.User, error) {
-	return nil, nil
+	var user model.User
+	if err := r.db.First(&user, id).Error; err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
 
 func (r *userRepo) Create(u *model.User) error {
-	return nil
+	return r.db.Create(u).Error
 }
