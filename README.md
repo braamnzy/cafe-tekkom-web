@@ -100,7 +100,7 @@ Aplikasi web *full-stack* untuk manajemen operasional dan pemesanan kafe berbasi
 ## URL Deployment & Video Presentasi
 
 - **URL Aplikasi (Produksi):** https://dd3.athafa.cloud
-- **Tautan Video Demo & Presentasi:**
+- **Tautan Video Demo & Presentasi:** https://youtu.be/hs7VHPOFLQ4
 ---
 
 ## Akun Uji (Demo)
