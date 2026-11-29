@@ -1,159 +1,162 @@
-# Sistem Pemesanan Kafe (Kafe Tekkom UNSOED)
+# README.md — Kafe Tekkom (Format Diperbaiki)
 
-Aplikasi full-stack **Sistem Pemesanan Kafe** berbasis **Go Fiber (REST API)** dan **React (Vite)** dengan kontrol akses berbasis peran (*Role-Based Access Control*) untuk **Admin** dan **Pelanggan**.
+```markdown
+# Kafe Tekkom — Sistem Pemesanan Kafe
 
----
-
-## Fitur Utama
-
-### Autentikasi & Otorisasi
-- Registrasi dan login pengguna berbasis **JWT (JSON Web Token)** serta hashing password menggunakan **bcrypt**.
-- Seeder akun **Admin** otomatis & idempoten saat server pertama kali dijalankan.
-- Proteksi endpoint dan halaman berdasarkan peran (`admin` dan `pelanggan`).
-
-### Manajemen Menu
-- Daftar menu publik dengan dukungan paginasi (`page`, `limit`), pencarian (`search`), dan filter kategori (`kopi`, `non-kopi`, `makanan`, `snack`).
-- Penambahan, pembaruan, dan penghapusan menu khusus oleh **Admin**.
-
-### Manajemen Member
-- Pendaftaran, pencarian, pembaruan, dan penghapusan data member kafe khusus oleh **Admin**.
-- Integrasi nomor HP member saat transaksi pemesanan.
-
-### Manajemen Pesanan
-- Pembuatan pesanan multi-item oleh pelanggan beserta kalkulasi total harga dan keterkaitan member.
-- Pelacakan riwayat dan status pesanan oleh pelanggan.
-- Pemantauan seluruh pesanan masuk dan pembaruan status pesanan oleh **Admin**.
+Aplikasi web *full-stack* untuk manajemen operasional dan pemesanan kafe berbasis peran (*Role-Based Access Control*). Sistem ini memfasilitasi pelanggan untuk menelusuri katalog menu, membuat pesanan, dan memantau riwayat transaksi, sementara administrator dapat mengelola daftar menu, data keanggotaan (*member*) beserta diskonnya, serta memperbarui status pesanan secara terpusat.
 
 ---
 
-## Arsitektur & Teknologi
+## Anggota Kelompok & Pembagian Tugas
 
-| Komponen | Teknologi |
-| :--- | :--- |
-| **Backend** | Go, Fiber v3, GORM, Go Playground Validator, JWT |
-| **Database** | MySQL |
-| **Frontend** | React, Vite, React Router |
-
-### Struktur Direktori
-
-```text
-kafe-tekkom-unsoed/
-├── kafe-backend/
-│   ├── cmd/api/            # Entrypoint server (main.go) & seeder admin (seed.go)
-│   └── internal/
-│       ├── config/         # Konfigurasi environment
-│       ├── database/       # Koneksi database & AutoMigrate
-│       ├── dto/            # Request & Response Data Transfer Objects
-│       ├── handler/        # HTTP Handlers (Status, Auth, Menu, Member, Pesanan)
-│       ├── middleware/     # JWT Auth, Role Guard, Error Handler
-│       ├── model/          # Model GORM
-│       ├── repository/     # Akses data ke database
-│       ├── router/         # Definisi rute API & CORS
-│       ├── service/        # Logika bisnis aplikasi
-│       └── utils/          # Helper format respons & validator
-└── kafe-frontend/
-    └── src/
-        ├── api/            # Konfigurasi HTTP client
-        ├── components/     # Komponen UI & ProtectedRoute
-        ├── context/        # State autentikasi global (AuthContext)
-        ├── pages/          # Halaman (Dashboard, Login, Register, Menu, Pesanan, Member, Profil)
-        └── utils/          # Helper formatting
-```
+| Peran | Nama | NIM | Job Desk |
+| :--- | :--- | :--- | :--- |
+| **Anggota A** | Andyka Zefanya Bramantyo | H1H024039 | Setup backend Go Fiber & MySQL, autentikasi & otorisasi JWT (RBAC), modul manajemen Menu (backend & frontend), integrasi *API client*, serta *deployment* VPS (Nginx & SSL). |
+| **Anggota B** | Nayla Zazki Kirani | H1H024007 | Modul manajemen Member (CRUD, filter status, pencarian, paginasi) di backend & frontend, halaman Dashboard, serta halaman Profil Pengguna. |
+| **Anggota C** | Farhan Nur Sahid | H1H024057 | Modul transaksi Pesanan (pembuatan pesanan multi-item, kalkulasi subtotal & diskon member di server, pembaruan status, serta riwayat pesanan per role) di backend & frontend. |
 
 ---
 
-## Panduan Instalasi & Menjalankan Aplikasi
+## Teknologi yang Digunakan
 
-### 1. Prasyarat
+### Backend (`kafe-backend`)
+- **Bahasa & Framework:** Go (Golang), Fiber v3
+- **ORM & Database:** GORM, MySQL
+- **Keamanan & Autentikasi:** JWT (`golang-jwt`), `bcrypt` password hashing, Role-Based Access Control (RBAC)
+- **Arsitektur:** Layered Architecture (`handler`, `service`, `repository`, `model`, `dto`, `middleware`)
 
-- **Go** (versi 1.21 atau lebih baru)
-- **Node.js** (versi 18 atau lebih baru) & **npm**
-- **MySQL Server** (misalnya via Laragon / XAMPP / MySQL service)
+### Frontend (`kafe-frontend`)
+- **Library & Build Tool:** React, Vite
+- **Routing & State:** React Router DOM, React Context API (`AuthContext`)
+- **Styling:** Tailwind CSS
 
-### 2. Setup & Jalankan Backend (`kafe-backend`)
-
-1. Buat database kosong di MySQL (misalnya bernama `kafe`).
-2. Masuk ke direktori backend dan salin konfigurasi environment:
-
-```bash
-cd kafe-backend
-cp .env.example .env
-```
-
-3. Sesuaikan nilai koneksi database (`DB_DSN`), `JWT_SECRET`, `PORT` (`3000`), dan `CORS_ORIGIN` di dalam file `.env`.
-4. Unduh dependensi dan jalankan server:
-
-```bash
-go mod tidy
-go run ./cmd/api
-```
-
-Server akan berjalan di `http://localhost:3000` dan otomatis membuat akun admin bawaan.
-
-### 3. Setup & Jalankan Frontend (`kafe-frontend`)
-
-1. Buka terminal baru, masuk ke direktori frontend, dan salin konfigurasi environment (jika tersedia `.env.example`):
-
-```bash
-cd kafe-frontend
-cp .env.example .env.local
-```
-
-Pastikan variabel API mengarah ke backend lokal (contoh: `VITE_API_URL=http://localhost:3000/api`).
-
-2. Pasang dependensi dan jalankan server pengembangan:
-
-```bash
-npm install
-npm run dev
-```
-
-3. Buka URL aplikasi frontend yang tampil di terminal melalui browser.
+### Infrastruktur & Deployment
+- **Web Server & Reverse Proxy:** Nginx (aaPanel) dengan sertifikat SSL HTTPS
+- **Manajemen Proses:** Systemd / background service di Linux VPS
 
 ---
 
-## Akun Default (Seeder)
+## Cara Menjalankan Proyek secara Lokal
 
-| Peran | Email | Password |
-| --- | --- | --- |
-| **Admin** | `admin@kafe.com` | `admin123` |
+### Prasyarat
+- Go versi 1.22 atau lebih baru
+- Node.js versi 18+ dan npm
+- MySQL Server
 
-*(Akun pelanggan dapat dibuat langsung melalui halaman `/register`.)*
+### 1. Menjalankan Backend (`kafe-backend`)
+
+1. Masuk ke direktori backend:
+   ```bash
+   cd kafe-backend
+   ```
+
+2. Salin file contoh environment dan sesuaikan konfigurasi database serta JWT secret:
+   ```bash
+   cp .env.example .env
+   ```
+
+   Pastikan variabel berikut terisi dengan benar di `.env`:
+   ```env
+   PORT=3039
+   DB_DSN=user:password@tcp(127.0.0.1:3306)/kafe_tekkom?charset=utf8mb4&parseTime=True&loc=Local
+   JWT_SECRET=rahasia_jwt_kafe_tekkom
+   ```
+
+3. Unduh dependensi dan jalankan server:
+   ```bash
+   go mod tidy
+   go run ./cmd/api
+   ```
+
+   *(Server akan berjalan pada `http://localhost:3039` dan otomatis membuat akun admin default saat pertama kali dijalankan).*
+
+### 2. Menjalankan Frontend (`kafe-frontend`)
+
+1. Buka terminal baru dan masuk ke direktori frontend:
+   ```bash
+   cd kafe-frontend
+   ```
+
+2. Salin file contoh environment:
+   ```bash
+   cp .env.example .env
+   ```
+
+   Pastikan URL API mengarah ke server backend lokal:
+   ```env
+   VITE_API_URL=http://localhost:3039/api
+   ```
+
+3. Instal dependensi dan jalankan server pengembangan:
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+4. Buka browser dan akses alamat yang tampil di terminal (umumnya `http://localhost:5173`).
 
 ---
 
-## Ringkasan Endpoint API
+## URL Deployment & Video Presentasi
 
-Base URL: `http://localhost:3000/api`
+- **URL Aplikasi (Produksi):** https://dd3.athafa.cloud
+- **Tautan Video Demo & Presentasi:**
+---
 
-| Method | Endpoint | Akses | Keterangan |
+## Akun Uji (Demo)
+
+Gunakan kredensial berikut untuk menguji hak akses masing-masing peran pada aplikasi:
+
+| Role | Email | Password | Hak Akses Utama |
 | --- | --- | --- | --- |
-| `GET` | `/status` | Publik | Cek status kesehatan server |
-| `POST` | `/auth/register` | Publik | Registrasi akun pelanggan baru |
-| `POST` | `/auth/login` | Publik | Login dan mendapatkan token JWT |
-| `GET` | `/auth/profil` | Auth | Mengambil profil pengguna yang sedang login |
-| `POST` | `/auth/logout` | Auth | Logout pengguna |
-| `GET` | `/menu` | Publik | Daftar menu (paginasi, pencarian, filter kategori) |
-| `GET` | `/menu/:id` | Publik | Detail satu item menu |
-| `POST` | `/menu` | Admin | Tambah menu baru |
-| `PUT` | `/menu/:id` | Admin | Perbarui data menu |
-| `DELETE` | `/menu/:id` | Admin | Hapus menu |
-| `GET` | `/member` | Admin | Daftar data member |
-| `GET` | `/member/:id` | Admin | Detail member |
-| `POST` | `/member` | Admin | Tambah member baru |
-| `PUT` | `/member/:id` | Admin | Perbarui data member |
-| `DELETE` | `/member/:id` | Admin | Hapus member |
-| `GET` | `/pesanan` | Auth | Daftar pesanan (pelanggan: miliknya sendiri, admin: semua) |
-| `GET` | `/pesanan/:id` | Auth | Detail pesanan |
-| `POST` | `/pesanan` | Auth | Buat pesanan baru |
-| `PUT` | `/pesanan/:id` | Admin | Perbarui status pesanan |
-| `DELETE` | `/pesanan/:id` | Admin | Hapus pesanan |
+| **Admin** | `admin@kafe.com` | `admin123` | Kelola Menu (CRUD), Kelola Member (CRUD & diskon), Lihat semua pesanan, ubah status pesanan, dan hapus pesanan. |
+| **Pelanggan** | `pelanggan@kafe.com` *(atau daftar lewat halaman Register)* | `pelanggan123` | Lihat daftar menu, buat pesanan baru, dan lihat riwayat pesanan milik akun sendiri. |
 
 ---
 
-## Pembagian Modul Tim
+## Dokumentasi REST API
 
-- **Anggota A (Andyka):** Setup kontrak dasar, modul Autentikasi (`Register`, `Login`, `Profil`, `Logout`), CRUD Menu, Endpoint Status, dan Seeder Admin (`feat/auth-menu`).
-- **Anggota B (Nayla):** Modul Manajemen Pesanan dan kalkulasi transaksi (`feat/pesanan`).
-- **Anggota C (Farhan):** Modul Manajemen Member dan antarmuka pengguna React (`feat/member-frontend`).
+Base URL Produksi: `https://dd3.athafa.cloud/api`
+
+Untuk endpoint yang memerlukan **Auth**, sertakan header HTTP: `Authorization: Bearer <token_jwt>`
+
+### 1. Status & Autentikasi
+
+| Method | Endpoint | Keterangan | Auth | Role |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/status` | Mengecek status kesehatan (*health check*) layanan backend. | Tidak | Publik |
+| `POST` | `/api/auth/register` | Mendaftarkan akun pengguna baru (role default: `pelanggan`). | Tidak | Publik |
+| `POST` | `/api/auth/login` | Masuk ke sistem dan mendapatkan token JWT beserta data profil. | Tidak | Publik |
+| `GET` | `/api/auth/profil` | Mengambil data profil pengguna yang sedang login. | Ya | Semua (`admin`, `pelanggan`) |
+| `POST` | `/api/auth/logout` | Mengakhiri sesi pengguna. | Ya | Semua (`admin`, `pelanggan`) |
+
+### 2. Manajemen Menu
+
+| Method | Endpoint | Keterangan | Auth | Role |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/menu` | Mengambil daftar menu (mendukung query `page`, `limit`, `search`, `kategori`). | Ya | Semua (`admin`, `pelanggan`) |
+| `GET` | `/api/menu/:id` | Mengambil detail satu menu berdasarkan ID. | Ya | Semua (`admin`, `pelanggan`) |
+| `POST` | `/api/menu` | Menambahkan item menu baru. | Ya | `admin` |
+| `PUT` | `/api/menu/:id` | Memperbarui data menu berdasarkan ID. | Ya | `admin` |
+| `DELETE` | `/api/menu/:id` | Menghapus menu berdasarkan ID. | Ya | `admin` |
+
+### 3. Manajemen Member
+
+| Method | Endpoint | Keterangan | Auth | Role |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/member` | Mengambil daftar member (mendukung query `page`, `limit`, `search`, `aktif`). | Ya | `admin` |
+| `GET` | `/api/member/:id` | Mengambil detail data member berdasarkan ID. | Ya | `admin` |
+| `POST` | `/api/member` | Menambahkan data member baru beserta persentase diskon (`0–100`). | Ya | `admin` |
+| `PUT` | `/api/member/:id` | Memperbarui data dan status keaktifan member. | Ya | `admin` |
+| `DELETE` | `/api/member/:id` | Menghapus data member berdasarkan ID. | Ya | `admin` |
+
+### 4. Transaksi Pesanan
+
+| Method | Endpoint | Keterangan | Auth | Role |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/pesanan` | Mengambil daftar pesanan (`admin`: semua pesanan; `pelanggan`: pesanan sendiri; mendukung `page`, `limit`, `status`). | Ya | Semua (`admin`, `pelanggan`) |
+| `GET` | `/api/pesanan/:id` | Mengambil rincian item dan total transaksi pesanan berdasarkan ID. | Ya | Semua (`admin`, `pelanggan`) |
+| `POST` | `/api/pesanan` | Membuat pesanan baru (perhitungan subtotal, diskon member, dan total dilakukan di server). | Ya | Semua (`admin`, `pelanggan`) |
+| `PUT` | `/api/pesanan/:id` | Memperbarui status pesanan (`menunggu`, `diproses`, `selesai`). | Ya | `admin` |
+| `DELETE` | `/api/pesanan/:id` | Menghapus data pesanan berdasarkan ID. | Ya | `admin` |
 ```
